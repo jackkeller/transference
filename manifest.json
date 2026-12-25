@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "transference",
   "display_name": "Transference",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A portable context pack that lets any AI assistant pick up how you work",
   "long_description": "Serves your transference pack to Claude Desktop. Claude can read your profile and propose new entries. A proposal waits in the review queue and never joins the profile until you confirm it with `transference review` in a terminal.",
   "author": {
