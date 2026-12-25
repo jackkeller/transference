@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Check a pack against the format in README.md.
 
-Usage: scripts/validate.py [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
+Usage: transference validate [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
 Exits 1 if any problem is found.
 """
 
@@ -31,7 +30,7 @@ def pack_dir(arg=None, must_exist=True):
     """The pack to use: the given path, else $TRANSFERENCE_HOME, else ~/.transference."""
     root = Path(arg or os.environ.get("TRANSFERENCE_HOME") or Path.home() / ".transference")
     if must_exist and not (root / "pack.yaml").is_file():
-        sys.exit(f"no pack at {root}: run scripts/init.py to create one")
+        sys.exit(f"no pack at {root}: run `transference init` to create one")
     return root
 
 

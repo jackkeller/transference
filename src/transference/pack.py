@@ -3,7 +3,7 @@
 from datetime import date
 from pathlib import Path
 
-import validate
+from . import validate
 
 
 def this_month():

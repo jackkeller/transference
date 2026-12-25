@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Create an empty pack from template/.
 
-Usage: scripts/init.py [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
+Usage: transference init [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
 Exits 1 if the directory already exists.
 """
 
@@ -9,9 +8,9 @@ import shutil
 import sys
 from pathlib import Path
 
-import validate
+from . import validate
 
-TEMPLATE = Path(__file__).resolve().parent.parent / "template"
+TEMPLATE = Path(__file__).resolve().parent / "template"
 
 
 def main():

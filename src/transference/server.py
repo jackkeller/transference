@@ -1,11 +1,6 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["mcp>=2"]
-# ///
 """MCP server for the pack, over stdio.
 
-Usage: scripts/server.py [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
+Usage: transference serve [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
 
 get_profile    returns the included layers as markdown
 propose_entry  adds an inferred entry to the review queue; it is never
@@ -19,8 +14,8 @@ from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-import export
-import validate
+from . import export
+from . import validate
 
 ROOT = validate.pack_dir(*sys.argv[1:2])
 MAX_STATEMENT = 300
@@ -100,5 +95,9 @@ def propose_entry(statement: str, layer: str, scope: str, origin: str) -> str:
     return "Added to the review queue. The owner must confirm it before it joins the profile."
 
 
-if __name__ == "__main__":
+def main():
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()

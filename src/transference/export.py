@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Render the pack's included layers for a target assistant.
 
-Usage: scripts/export.py [pack-dir] [--target agents|cursor|chatgpt]
+Usage: transference export [pack-dir] [--target agents|cursor|chatgpt]
                          [--scope all|personal|work] [--limit N] [--out FILE]
 
 agents   plain markdown for CLAUDE.md, AGENTS.md or any system prompt
@@ -15,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import validate
+from . import validate
 
 # Which chatgpt field each layer feeds, in priority order within the field.
 ABOUT = ("identity",)
@@ -102,7 +101,7 @@ def main():
     args = parser.parse_args()
 
     root = validate.pack_dir(args.pack)
-    check = subprocess.run([sys.executable, validate.__file__, str(root)],
+    check = subprocess.run([sys.executable, "-m", "transference.validate", str(root)],
                            capture_output=True, text=True)
     if check.returncode:
         print(check.stderr + "pack is not valid; nothing exported", file=sys.stderr)

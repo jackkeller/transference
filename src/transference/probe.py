@@ -1,11 +1,6 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=1.0"]
-# ///
 """Run the pack's probes against Claude, with and without the pack loaded.
 
-Usage: scripts/probe.py [pack-dir] [--dry-run] [--only NAME] [--out FILE]
+Usage: transference probe [pack-dir] [--dry-run] [--only NAME] [--out FILE]
 Each probe's Ask is answered twice, then a judge call labels each answer
 "expected", "stranger" or "neither" without knowing which one had the pack.
 Exits 1 if any with-pack answer is not "expected". Every run is billed.
@@ -18,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 
-import validate
+from . import validate
 
 MODEL = "claude-opus-5-6"
 # Both arms get this so the only difference between them is the pack.

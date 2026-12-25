@@ -1,11 +1,6 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["textual>=1.0"]
-# ///
 """Terminal screen for building and reviewing the pack.
 
-Usage: scripts/review.py [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
+Usage: transference review [pack-dir]   (default: $TRANSFERENCE_HOME, else ~/.transference)
 
 Two tabs: Queue (entries awaiting review) and Layers (confirmed entries).
 1 / 2  switch tab          a  add a new entry of your own
@@ -23,8 +18,8 @@ from textual.binding import Binding
 from textual.screen import ModalScreen
 from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane
 
-import validate
-from pack import Pack
+from . import validate
+from .pack import Pack
 
 
 class TextScreen(ModalScreen):
@@ -223,5 +218,9 @@ class ReviewApp(App):
         )
 
 
-if __name__ == "__main__":
+def main():
     ReviewApp(validate.pack_dir(*sys.argv[1:2])).run()
+
+
+if __name__ == "__main__":
+    main()
