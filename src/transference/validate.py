@@ -37,7 +37,7 @@ def pack_dir(arg=None, must_exist=True):
 def read_pack(path):
     """Parse pack.yaml. Supports only the flat keys and string lists it uses."""
     data, key = {}, None
-    for n, raw in enumerate(path.read_text().splitlines(), 1):
+    for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.split("#", 1)[0].rstrip()
         if not line.strip():
             continue
@@ -100,7 +100,7 @@ def check_entries(path, want_source, headings=None):
             count += 1
         entry = None
 
-    for n, line in enumerate(path.read_text().splitlines(), 1):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line == "-" or line.startswith("- "):
             close()
             entry = (n, line[1:].strip(), {})
@@ -123,7 +123,7 @@ def check_entries(path, want_source, headings=None):
 
 def check_project(path):
     fields = {}
-    for n, line in enumerate(path.read_text().splitlines(), 1):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line.startswith("## "):
             break
         if m := re.match(r"^(\w+):(.*)$", line):
@@ -140,7 +140,7 @@ def check_project(path):
 def read_probes(path):
     """Return (line, name, fields) for every `## ` probe block except the template."""
     blocks, current = [], None
-    for n, line in enumerate(path.read_text().splitlines(), 1):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line.startswith("## "):
             current = (n, line[3:].strip(), {})
             blocks.append(current)

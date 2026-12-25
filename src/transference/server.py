@@ -85,12 +85,12 @@ def propose_entry(statement: str, layer: str, scope: str, origin: str) -> str:
 
     block = [f"- {statement}", f"  scope: {scope}", "  source: inferred",
              f"  origin: {origin}", f"  seen: {date.today():%Y-%m}"]
-    before = queue.read_text()
-    queue.write_text("\n".join(insert(before.splitlines(), layer, block)) + "\n")
+    before = queue.read_text(encoding="utf-8")
+    queue.write_text("\n".join(insert(before.splitlines(), layer, block)) + "\n", encoding="utf-8")
     validate.errors.clear()
     validate.check_entries(queue, "inferred", set(layers))
     if validate.errors:
-        queue.write_text(before)
+        queue.write_text(before, encoding="utf-8")
         return "Error: the entry would make the review queue invalid; nothing added."
     return "Added to the review queue. The owner must confirm it before it joins the profile."
 

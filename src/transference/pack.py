@@ -33,7 +33,7 @@ class Pack:
 
     @staticmethod
     def _read(path):
-        lines = path.read_text().splitlines()
+        lines = path.read_text(encoding="utf-8").splitlines()
         start = next((i for i, l in enumerate(lines) if l.startswith(("## ", "- "))), len(lines))
         entries, layer = [], None
         for line in lines[start:]:
@@ -53,14 +53,14 @@ class Pack:
 
     def _save_layer(self, layer):
         blocks = [self._block(e, "stated") for e in self.stated if e["layer"] == layer]
-        self.paths[layer].write_text("\n\n".join([self.headers[layer]] + blocks) + "\n")
+        self.paths[layer].write_text("\n\n".join([self.headers[layer]] + blocks) + "\n", encoding="utf-8")
 
     def _save_queue(self):
         out = [self.queue_header]
         for layer in dict.fromkeys(e["layer"] for e in self.queue):
             out.append(f"## {layer}")
             out += [self._block(e, "inferred") for e in self.queue if e["layer"] == layer]
-        self.queue_path.write_text("\n\n".join(out) + "\n")
+        self.queue_path.write_text("\n\n".join(out) + "\n", encoding="utf-8")
 
     def _save(self, entry, *layers):
         if any(entry is e for e in self.queue):

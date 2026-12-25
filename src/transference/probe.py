@@ -53,7 +53,7 @@ def load_pack(root):
     for name in pack.get("include", []):
         path = root / name
         files = [path] if path.is_file() else sorted(path.glob("*.md"))
-        parts += [f.read_text().strip() for f in files if not f.name.startswith("_")]
+        parts += [f.read_text(encoding="utf-8").strip() for f in files if not f.name.startswith("_")]
     return "\n\n".join(parts)
 
 
@@ -174,7 +174,7 @@ def main():
     tokens_out = sum(u.output_tokens for u in usage)
     print(f"{len(results) - failed}/{len(results)} passed; {tokens_in} input and {tokens_out} output tokens on {MODEL}")
     if args.out:
-        Path(args.out).write_text(json.dumps(results, indent=2) + "\n")
+        Path(args.out).write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     return 1 if failed else 0
 
 

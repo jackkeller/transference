@@ -19,6 +19,9 @@ def main():
         for name, (_, summary) in COMMANDS.items():
             print(f"  {name:<10}{summary}", file=sys.stderr)
         return 2
+    # Windows encodes redirected output in its legacy code page unless told otherwise.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     command = sys.argv.pop(1)
     sys.argv[0] = f"transference {command}"
     # Imported only now: server reads its pack directory from sys.argv on import.

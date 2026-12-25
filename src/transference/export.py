@@ -9,6 +9,7 @@ chatgpt  the two custom-instruction fields, each cut to --limit characters
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -24,7 +25,7 @@ RESPOND = ("style", "corrections", "leanings")
 def read_layer(path, scope):
     """Return (title, statements) for a layer, keeping entries in scope."""
     title, entries = path.stem.capitalize(), []
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("# "):
             title = line[2:].strip()
         elif line.startswith("- "):
@@ -36,7 +37,7 @@ def read_layer(path, scope):
 
 def read_project(path, scope):
     """Return a project file's text, or None if it is out of scope."""
-    text = path.read_text().strip()
+    text = path.read_text(encoding="utf-8").strip()
     m = re.search(r"^scope:\s*(\w+)", text, re.M)
     return text if scope == "all" or (m and m[1] == scope) else None
 
@@ -102,7 +103,8 @@ def main():
 
     root = validate.pack_dir(args.pack)
     check = subprocess.run([sys.executable, "-m", "transference.validate", str(root)],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8",
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     if check.returncode:
         print(check.stderr + "pack is not valid; nothing exported", file=sys.stderr)
         return 1
@@ -115,7 +117,7 @@ def main():
         if args.target == "cursor":
             text = "---\ndescription: Profile of the person you are working with\nalwaysApply: true\n---\n\n" + text
     if args.out:
-        Path(args.out).write_text(text)
+        Path(args.out).write_text(text, encoding="utf-8")
     else:
         sys.stdout.write(text)
     return 0
