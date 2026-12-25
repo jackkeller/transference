@@ -1,0 +1,14 @@
+version: 0.1
+owner: ""
+# Layers listed under include are served to an assistant by default.
+# Move a layer to exclude for a fresh start without that history.
+include:
+  - identity.md
+  - style.md
+  - leanings.md
+  - corrections.md
+  - projects/
+exclude: []
+# Never served. Holds inferred entries awaiting confirmation.
+review_queue: review-queue.md
+probes: probes.md
