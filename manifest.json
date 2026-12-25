@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.4",
+  "name": "transference",
+  "display_name": "Transference",
+  "version": "0.1.0",
+  "description": "A portable context pack that lets any AI assistant pick up how you work",
+  "long_description": "Serves your transference pack to Claude Desktop. Claude can read your profile and propose new entries. A proposal waits in the review queue and never joins the profile until you confirm it with `transference review` in a terminal.",
+  "author": {
+    "name": "Jack Keller",
+    "url": "https://github.com/jackkeller"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jackkeller/transference"
+  },
+  "license": "MIT",
+  "keywords": ["memory", "profile", "context", "portability"],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/transference/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "transference", "serve", "${user_config.pack_dir}"]
+    }
+  },
+  "tools": [
+    {
+      "name": "get_profile",
+      "description": "Return the owner's profile, optionally limited to the personal or work scope"
+    },
+    {
+      "name": "propose_entry",
+      "description": "Suggest a new entry; it waits in the review queue until the owner confirms it"
+    }
+  ],
+  "user_config": {
+    "pack_dir": {
+      "type": "directory",
+      "title": "Pack folder",
+      "description": "The folder holding your pack. Create one with `transference init`.",
+      "default": "${HOME}/.transference",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
+}

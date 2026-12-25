@@ -55,3 +55,13 @@ Every entry is one statement followed by four fields.
 `transference serve` serves the pack to any assistant that speaks MCP, over stdio. Register it as a stdio server whose command is `transference` with the argument `serve`, optionally followed by a pack directory.
 
 `get_profile` returns the included layers, optionally limited to the personal or work scope. `propose_entry` lets an assistant suggest a new entry. The suggestion goes into the review queue as inferred and is never served until you confirm it. Duplicates are refused, and the queue holds at most 50 pending entries.
+
+## Claude Desktop
+
+The same server installs into Claude Desktop as a bundle. Build it from this repository:
+
+```
+npx @anthropic-ai/mcpb pack . transference.mcpb
+```
+
+Open `transference.mcpb` to install it. Claude Desktop runs the server with its own `uv` and asks for your pack folder, which defaults to `~/.transference`. Create the pack first with `transference init`. Proposals made in Claude Desktop still wait for you in `transference review`.
