@@ -20,7 +20,7 @@ Run `transference init` to create an empty pack.
 
 You choose which layers travel with you. Carrying only `style.md` and `corrections.md` gives you a fresh start with your working habits intact. Adding `projects/` brings your history along too.
 
-To fill the pack, run `prompts/interview.md` against the assistant that currently knows you best, then review what it returns. Anything it inferred, as opposed to something you said directly, goes into the pack's `review-queue.md` and only moves into a layer once you confirm it. The queue groups entries under a heading naming the layer each would join.
+To fill the pack, run [the interview prompt](src/transference/interview.md) against the assistant that currently knows you best, then review what it returns. Anything it inferred, as opposed to something you said directly, goes into the pack's `review-queue.md` and only moves into a layer once you confirm it. The queue groups entries under a heading naming the layer each would join.
 
 `transference review` opens the pack in the terminal. Its Queue tab confirms, deletes, edits or re-files each waiting entry with one key. Its Layers tab shows every confirmed entry, where you can add your own, edit, delete, re-file, or mark one as still true.
 
@@ -31,6 +31,19 @@ To check a new assistant, load the pack and run the asks in the pack's `probes.m
 `transference probe` runs the probes against Claude with and without the pack and has a second call judge each answer. It needs credentials (`ant auth login`, or set `ANTHROPIC_API_KEY`; ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart), and every run is billed. `transference probe --dry-run` prints the prompts instead, for pasting into any other assistant.
 
 To load the pack into an assistant, run `transference export`. `--target agents` (the default) prints markdown for `CLAUDE.md`, `AGENTS.md` or any system prompt, `--target cursor` adds rule frontmatter, and `--target chatgpt` prints the two custom-instruction fields cut to a character limit. `--scope personal` or `--scope work` leaves the other scope behind.
+
+## Moving to another assistant
+
+`transference move --from chatgpt --to claude` writes everything one move needs into `exports/<target>/` inside your pack, replacing the last package for that target. In `transference review`, press `x` to pick the same three things from lists: who you are leaving, where you are going, and which scope travels.
+
+The package holds:
+
+- `README.md`, with the steps for that assistant and your probes to check it worked
+- `prompt.md`, the first message to send the new assistant
+- the profile in the form that assistant loads, such as `CLAUDE.md`, `AGENTS.md`, a Cursor rule, or ChatGPT's two custom-instruction fields
+- `leave.md`, when you name the assistant you are leaving: the interview prompt to run there first, so nothing it knows stays behind
+
+Sources and targets are ChatGPT, Claude, Claude Code, Cursor, Gemini, Codex and other AGENTS.md tools (target only), and any other assistant.
 
 ## Entry format
 

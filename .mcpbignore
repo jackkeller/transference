@@ -4,5 +4,4 @@ __pycache__/
 *.egg-info/
 dist/
 *.mcpb
-prompts/
 uv.lock

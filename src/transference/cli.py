@@ -8,6 +8,7 @@ COMMANDS = {
     "review": ("review", "build and review the pack in the terminal"),
     "validate": ("validate", "check the pack against the format"),
     "export": ("export", "print the pack for an assistant to load"),
+    "move": ("move", "write a package for moving to another assistant"),
     "probe": ("probe", "test whether an assistant knows you"),
     "serve": ("server", "serve the pack over MCP"),
 }

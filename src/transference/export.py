@@ -20,6 +20,17 @@ from . import validate
 # Which chatgpt field each layer feeds, in priority order within the field.
 ABOUT = ("identity",)
 RESPOND = ("style", "corrections", "leanings")
+CHATGPT_FIELDS = (("What should ChatGPT know about you?", ABOUT),
+                  ("How should ChatGPT respond?", RESPOND))
+CURSOR_FRONTMATTER = "---\ndescription: Profile of the person you are working with\nalwaysApply: true\n---\n\n"
+
+
+def check(root):
+    """Return the validator's complaints about the pack, or None if it is valid."""
+    result = subprocess.run([sys.executable, "-m", "transference.validate", str(root)],
+                            capture_output=True, encoding="utf-8",
+                            env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    return result.stderr if result.returncode else None
 
 
 def read_layer(path, scope):
@@ -78,12 +89,19 @@ def fit(statements, limit):
     return kept, []
 
 
+def chatgpt_fields(layers, limit):
+    """Return (heading, kept, dropped) for each custom-instruction field."""
+    fields = []
+    for heading, names in CHATGPT_FIELDS:
+        statements = [s for n in names if n in layers for s in layers[n][1]]
+        fields.append((heading, *fit(statements, limit)))
+    return fields
+
+
 def render_chatgpt(layers, limit):
     out = []
-    for heading, names in (("What should ChatGPT know about you?", ABOUT),
-                           ("How should ChatGPT respond?", RESPOND)):
-        statements = [s for n in names if n in layers for s in layers[n][1]]
-        kept, dropped = fit(statements, limit)
+    for heading, kept, dropped in chatgpt_fields(layers, limit):
+        statements = kept + dropped
         if dropped:
             print(f"{heading} {len(dropped)} of {len(statements)} entries did not fit "
                   f"in {limit} characters; first dropped: {dropped[0]!r}", file=sys.stderr)
@@ -102,11 +120,8 @@ def main():
     args = parser.parse_args()
 
     root = validate.pack_dir(args.pack)
-    check = subprocess.run([sys.executable, "-m", "transference.validate", str(root)],
-                           capture_output=True, encoding="utf-8",
-                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-    if check.returncode:
-        print(check.stderr + "pack is not valid; nothing exported", file=sys.stderr)
+    if problems := check(root):
+        print(problems + "pack is not valid; nothing exported", file=sys.stderr)
         return 1
 
     layers, projects = load(root, args.scope)
@@ -115,7 +130,7 @@ def main():
     else:
         text = render_markdown(layers, projects)
         if args.target == "cursor":
-            text = "---\ndescription: Profile of the person you are working with\nalwaysApply: true\n---\n\n" + text
+            text = CURSOR_FRONTMATTER + text
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
     else:

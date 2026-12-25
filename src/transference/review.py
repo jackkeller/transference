@@ -7,6 +7,7 @@ Two tabs: Queue (entries awaiting review) and Layers (confirmed entries).
 e  edit the statement      d  delete
 s  switch scope            l  move to the next layer
 c  confirm (Queue)         t  still true: refresh the seen month (Layers)
+x  export a package for moving to another assistant
 q  quit
 Every action is written to disk at once.
 """
@@ -16,9 +17,10 @@ import sys
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.screen import ModalScreen
-from textual.widgets import DataTable, Footer, Header, Input, Static, TabbedContent, TabPane
+from textual.widgets import DataTable, Footer, Header, Input, OptionList, Static, TabbedContent, TabPane
+from textual.widgets.option_list import Option
 
-from . import validate
+from . import export, move, validate
 from .pack import Pack
 
 
@@ -62,6 +64,34 @@ class ConfirmScreen(ModalScreen):
         self.dismiss(yes)
 
 
+class ChoiceScreen(ModalScreen):
+    """Pick one of {key: label}. Dismisses with the key, or None on Escape."""
+
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+    DEFAULT_CSS = """
+    ChoiceScreen { align: center middle; }
+    ChoiceScreen OptionList { width: 60; height: auto; max-height: 80%; border: solid $primary; }
+    """
+
+    def __init__(self, title, choices):
+        super().__init__()
+        self.heading, self.choices = title, choices
+
+    def compose(self) -> ComposeResult:
+        options = OptionList(*(Option(label, id=key) for key, label in self.choices.items()))
+        options.border_title = self.heading
+        yield options
+
+    def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
+        self.dismiss(event.option.id)
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
+
+SCOPES = {"all": "Everything", "personal": "Personal only", "work": "Work only"}
+
+
 class ReviewApp(App):
     TITLE = "Transference"
     BINDINGS = [
@@ -74,13 +104,14 @@ class ReviewApp(App):
         Binding("d", "delete", "Delete"),
         Binding("s", "scope", "Scope"),
         Binding("l", "layer", "Next layer"),
+        Binding("x", "export", "Export"),
         Binding("q", "quit", "Quit"),
     ]
     DEFAULT_CSS = "#detail { height: auto; max-height: 8; padding: 1 2; border-top: solid $primary; }"
 
     def __init__(self, root):
         super().__init__()
-        self.pack = Pack(root)
+        self.root, self.pack = root, Pack(root)
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -216,6 +247,28 @@ class ReviewApp(App):
             TextScreen(placeholder=f"New entry for {layer} (personal). Use l and s afterwards to re-file it."),
             done,
         )
+
+    def action_export(self) -> None:
+        """Ask who is being left, where to, and which scope, then write the package."""
+        picked = []
+        questions = [("Leaving:", {k: v[0] for k, v in move.SOURCES.items()}),
+                     ("Exporting to:", {k: v[0] for k, v in move.TARGETS.items()}),
+                     ("Scope:", SCOPES)]
+
+        def step():
+            if len(picked) < len(questions):
+                self.push_screen(ChoiceScreen(*questions[len(picked)]), answered)
+            elif export.check(self.root):
+                self.notify("The pack is not valid; run transference validate.", severity="error")
+            else:
+                self.notify(f"Wrote {move.write(self.root, *picked)}", timeout=15)
+
+        def answered(answer):
+            if answer is not None:
+                picked.append(answer)
+                step()
+
+        step()
 
 
 def main():
